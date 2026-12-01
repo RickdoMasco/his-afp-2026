@@ -17,15 +17,15 @@ export interface ApiResponsePageArrivalModeDTO {
     /**
      * Outcome status of the request (SUCCESS, FAIL, ERROR)
      */
-    status?: ApiResponsePageArrivalModeDTOStatusEnum;
+    status: ApiResponsePageArrivalModeDTO.StatusEnum;
     /**
      * HTTP status code associated with the response
      */
-    statusCode?: number;
+    statusCode: number;
     /**
      * Timestamp when the response was generated
      */
-    timestamp?: string;
+    timestamp: string;
     /**
      * Payload returned by the operation
      */
@@ -38,12 +38,18 @@ export interface ApiResponsePageArrivalModeDTO {
      * Custom internal application error code
      */
     errorCode?: string;
+    /**
+     * Error stack trace (only meant for debug/development environments)
+     */
+    stackTrace?: string;
 }
-export enum ApiResponsePageArrivalModeDTOStatusEnum {
-    Success = 'SUCCESS',
-    Error = 'ERROR',
-    Fail = 'FAIL'
-};
-
+export namespace ApiResponsePageArrivalModeDTO {
+    export const StatusEnum = {
+        Success: 'SUCCESS',
+        Error: 'ERROR',
+        Fail: 'FAIL',
+    } as const;
+    export type StatusEnum = typeof StatusEnum[keyof typeof StatusEnum];
+}
 
 

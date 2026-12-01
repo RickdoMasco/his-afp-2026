@@ -36,7 +36,7 @@ export interface PatientsDTO {
     /**
      * Patient biological sex
      */
-    sex: PatientsDTOSexEnum;
+    sex: PatientsDTO.SexEnum;
     /**
      * Street address
      */
@@ -54,10 +54,12 @@ export interface PatientsDTO {
      */
     provincia?: string;
 }
-export enum PatientsDTOSexEnum {
-    M = 'M',
-    F = 'F'
-};
-
+export namespace PatientsDTO {
+    export const SexEnum = {
+        M: 'M',
+        F: 'F',
+    } as const;
+    export type SexEnum = typeof SexEnum[keyof typeof SexEnum];
+}
 
 

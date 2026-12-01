@@ -20,19 +20,19 @@ export interface AdmissionResponseDTO {
     /**
      * Unique admission identifier
      */
-    id?: number;
+    id: number;
     /**
      * Unique wristband code
      */
-    braccialetto?: string;
+    braccialetto: string;
     /**
      * Date and time the patient entered the emergency department
      */
-    dataOraIngresso?: string;
+    dataOraIngresso: string;
     /**
      * Clinical state of the admission
      */
-    stato?: AdmissionResponseDTOStatoEnum;
+    stato: AdmissionResponseDTO.StatoEnum;
     /**
      * Free-text triage notes
      */
@@ -40,7 +40,7 @@ export interface AdmissionResponseDTO {
     /**
      * Date and time of the last update
      */
-    updatedAt?: string;
+    updatedAt: string;
     /**
      * Date and time of discharge, set when the state becomes DIM
      */
@@ -48,27 +48,29 @@ export interface AdmissionResponseDTO {
     /**
      * Patient the admission belongs to
      */
-    patient?: PatientsDTO;
+    patient: PatientsDTO;
     /**
      * Pathology assigned during triage
      */
-    patologia?: PathologiesDTO;
+    patologia: PathologiesDTO;
     /**
      * Triage color assigned to the admission
      */
-    codiceColore?: TriageColorDTO;
+    codiceColore: TriageColorDTO;
     /**
      * Arrival mode of the patient
      */
-    modalitaArrivo?: ArrivalModeDTO;
+    modalitaArrivo: ArrivalModeDTO;
 }
-export enum AdmissionResponseDTOStatoEnum {
-    Att = 'ATT',
-    Vis = 'VIS',
-    Obi = 'OBI',
-    Ric = 'RIC',
-    Dim = 'DIM'
-};
-
+export namespace AdmissionResponseDTO {
+    export const StatoEnum = {
+        Att: 'ATT',
+        Vis: 'VIS',
+        Obi: 'OBI',
+        Ric: 'RIC',
+        Dim: 'DIM',
+    } as const;
+    export type StatoEnum = typeof StatoEnum[keyof typeof StatoEnum];
+}
 
 

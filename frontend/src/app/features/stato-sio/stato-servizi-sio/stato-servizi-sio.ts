@@ -1,6 +1,7 @@
 import { inject, Service, signal } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { IStatoServiziSio, STATO_SIO_MOCK } from './stato-servizi-sio.models';
+import { environment } from '../../../../environments/environment';
 
 @Service({autoProvided: false})
 export class StatoServiziSio {
@@ -20,7 +21,7 @@ export class StatoServiziSio {
 
   public fetchStatoSio() {
     this.#loading.set(true);
-    this.#http.get<IStatoServiziSio>('http://localhost:3000/actuator/health').subscribe({
+    this.#http.get<IStatoServiziSio>(`${environment.apiUrl}/actuator/health`).subscribe({
       next: (res) => {
         console.log(res);
         this.#statoSio.set(res);
