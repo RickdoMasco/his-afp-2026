@@ -1,5 +1,103 @@
-@for (patho of resources.listaPatologie(); track patho.code){
-  <p>{{patho.code}} - {{patho.description}}</p>
-} @empty {
-  <p>Lista patologie vuota</p>
-}
+<section class="lista-pz" aria-labelledby="lista-pz-title">
+  <div class="lista-pz__toolbar">
+    <div>
+      <h2 id="lista-pz-title" class="lista-pz__title">Pazienti in pronto soccorso</h2>
+      <p class="lista-pz__muted">Ordinati per codice triage, poi per orario di ingresso.</p>
+    </div>
+    <p-button
+      label="Aggiorna lista"
+      icon="pi pi-refresh"
+      severity="secondary"
+      [loading]="admService.loading()"
+      (onClick)="admService.fetchAdmissions()"
+    />
+  </div>
+
+  @if (admService.updateError(); as updateError) {
+    <p-message severity="error">{{ updateError }}</p-message>
+  }
+
+  @if (admService.error(); as error) {
+    <div class="lista-pz__state lista-pz__frame" role="alert">
+      <p class="lista-pz__state-title">Lista non disponibile</p>
+      <p>{{ error }}</p>
+      <!-- severity contrast: the Aura primary button is white on #10b981 (2.54:1) and fails AA -->
+      <p-button label="Riprova a caricare" severity="contrast" (onClick)="admService.fetchAdmissions()" />
+    </div>
+  } @else {
+    <div class="lista-pz__frame lista-pz__scroll">
+      <p-table
+        [value]="admService.listaPz()"
+        [loading]="admService.loading()"
+        dataKey="id"
+        [tableStyle]="{ 'min-width': '60rem' }"
+      >
+        <ng-template #header>
+          <tr>
+            <th scope="col" class="w-36">Triage</th>
+            <th scope="col" class="w-40">Braccialetto</th>
+            <th scope="col">Paziente</th>
+            <th scope="col">Patologia / Arrivo</th>
+            <th scope="col" class="w-56">Stato</th>
+          </tr>
+        </ng-template>
+
+        <ng-template #body [sioRow]="admService.listaPz()" let-adm>
+          <tr>
+            <td>
+              <span
+                class="triage-badge"
+                [style.background-color]="adm.codiceColore.hexValue"
+                [pTooltip]="adm.codiceColore.displayName"
+                tooltipPosition="top"
+              >
+                <span><span class="sr-only">Priorità </span>{{ adm.codiceColore.priority }}</span>
+                <span>{{ adm.codiceColore.code }}<span class="sr-only">, {{ adm.codiceColore.displayName }}</span></span>
+              </span>
+            </td>
+            <td>
+              <div class="font-mono font-semibold text-sm">{{ adm.braccialetto }}</div>
+              <div class="lista-pz__muted">
+                Ingresso <time [attr.datetime]="adm.dataOraIngresso">{{ adm.dataOraIngresso | date: 'dd/MM HH:mm' }}</time>
+              </div>
+            </td>
+            <td>
+              <div class="font-semibold">{{ adm.patient.cognome }} {{ adm.patient.nome }}</div>
+              <div class="lista-pz__muted font-mono">
+                {{ adm.patient.codiceFiscale }} · {{ adm.patient.sex }} · {{ adm.patient.dataNascita | date: 'dd/MM/yyyy' }}
+              </div>
+            </td>
+            <td>
+              <div>{{ adm.patologia.description }}</div>
+              <div class="lista-pz__muted">{{ adm.modalitaArrivo.description }}</div>
+            </td>
+            <td>
+              <sio-stato-select
+                [admission]="adm"
+                [label]="'Stato di ' + adm.patient.cognome + ' ' + adm.patient.nome + ', braccialetto ' + adm.braccialetto"
+                [busy]="admService.updatingId() === adm.id"
+                (statoChange)="admService.changeStato(adm, $event)"
+              />
+            </td>
+          </tr>
+        </ng-template>
+
+        <ng-template #emptymessage>
+          <tr>
+            <td colspan="5">
+              @if (admService.loading()) {
+                <p class="lista-pz__state" aria-live="polite">Caricamento dei pazienti in pronto soccorso...</p>
+              } @else {
+                <div class="lista-pz__state">
+                  <p class="lista-pz__state-title">Nessun paziente in pronto soccorso</p>
+                  <p>I pazienti registrati in accettazione compaiono qui con il loro codice triage.</p>
+                  <a routerLink="/accettazione" class="lista-pz__link">Vai all'accettazione</a>
+                </div>
+              }
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  }
+</section>

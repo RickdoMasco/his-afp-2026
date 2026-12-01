@@ -1,0 +1,87 @@
+/* Aura's light error text (#dc2626) is 4.41:1 on its pink background, under AA; red-700 is 5.91:1. */
+.lista-pz {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  --p-message-error-color: #b91c1c;
+  /* Aura buttons and selects are 42px tall; 0.5625rem padding brings them to the 44px touch target. */
+  --p-button-padding-y: 0.5625rem;
+  --p-select-padding-y: 0.5625rem;
+}
+
+:host-context(.my-app-dark) .lista-pz {
+  --p-message-error-color: #f87171;
+}
+
+.lista-pz__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.lista-pz__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.lista-pz__muted {
+  color: var(--p-text-muted-color);
+  font-size: 0.8125rem;
+}
+
+.lista-pz__frame {
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 0.75rem;
+}
+
+/* On narrow screens the table scrolls inside its frame, the page itself never scrolls sideways. */
+.lista-pz__scroll {
+  overflow-x: auto;
+}
+
+/* Triage is the deciding field: priority and code are written out, so the meaning never rests on hue alone.
+   Dark text passes AA on all five triage colors (lowest: 5.48:1 on ROSSO). */
+.triage-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.625rem;
+  border: 1px solid rgb(15 23 42 / 0.35);
+  border-radius: 0.375rem;
+  color: #0f172a;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.lista-pz__state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 1.5rem;
+}
+
+.lista-pz__state-title {
+  font-weight: 600;
+}
+
+/* Theme text color, not primary: the Aura primary green is 2.54:1 on white and fails AA for text. */
+.lista-pz__link {
+  color: var(--p-text-color);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.lista-pz__link:hover {
+  text-decoration-thickness: 2px;
+}
+
+.lista-pz__link:focus-visible {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
