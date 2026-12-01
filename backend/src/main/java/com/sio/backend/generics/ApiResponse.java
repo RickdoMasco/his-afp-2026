@@ -26,13 +26,13 @@ import lombok.NoArgsConstructor;
 @Schema(description = "Standard wrapper for SIO API responses")
 public class ApiResponse<T> {
 
-    @Schema(description = "Outcome status of the request (SUCCESS, FAIL, ERROR)", example = "SUCCESS")
+    @Schema(description = "Outcome status of the request (SUCCESS, FAIL, ERROR)", example = "SUCCESS", requiredMode = Schema.RequiredMode.REQUIRED)
     private ApiResponseStatus status;
 
-    @Schema(description = "HTTP status code associated with the response", example = "200")
+    @Schema(description = "HTTP status code associated with the response", example = "200", requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer statusCode;
 
-    @Schema(description = "Timestamp when the response was generated")
+    @Schema(description = "Timestamp when the response was generated", requiredMode = Schema.RequiredMode.REQUIRED)
     private Instant timestamp;
 
     @Schema(description = "Payload returned by the operation")

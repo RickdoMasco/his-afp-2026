@@ -33,6 +33,7 @@ springdoc:
     path: /api-docs
   swagger-ui:
     path: /swagger-ui.html
+  default-produces-media-type: application/json
 
 # Actuator: espone i dettagli di health (db, diskSpace, ping, ...) e consente
 # al frontend su localhost:4200 di leggerli.
