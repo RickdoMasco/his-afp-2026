@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { MessageService } from '@openng/optimus-ui/api';
 import { Admissions } from './admissions';
 
 describe('Admissions', () => {
@@ -8,7 +9,7 @@ describe('Admissions', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideHttpClient(), provideHttpClientTesting(), MessageService],
     });
     service = TestBed.inject(Admissions);
   });

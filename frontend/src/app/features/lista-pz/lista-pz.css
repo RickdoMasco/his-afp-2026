@@ -7,6 +7,7 @@
   /* Aura buttons and selects are 42px tall; 0.5625rem padding brings them to the 44px touch target. */
   --p-button-padding-y: 0.5625rem;
   --p-select-padding-y: 0.5625rem;
+  --p-inputtext-padding-y: 0.5625rem;
 }
 
 :host-context(.my-app-dark) .lista-pz {
@@ -84,4 +85,108 @@
   outline: 2px solid var(--p-primary-color);
   outline-offset: 2px;
   border-radius: 2px;
+}
+
+.lista-pz__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem 1.5rem;
+}
+
+.lista-pz__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.lista-pz__field input {
+  width: min(22rem, 100%);
+}
+
+.lista-pz__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.lista-pz__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.color-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--p-text-color);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.color-chip:hover {
+  border-color: var(--p-text-muted-color);
+}
+
+/* Selected state uses an inverted chip plus a heavier border, not a hue change. */
+.color-chip[aria-pressed='true'] {
+  background: var(--p-text-color);
+  border-color: var(--p-text-color);
+  color: var(--p-content-background);
+  font-weight: 600;
+}
+
+.color-chip:focus-visible {
+  outline: 2px solid var(--p-text-color);
+  outline-offset: 2px;
+}
+
+.color-chip__dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgb(15 23 42 / 0.35);
+}
+
+.color-chip__count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+.lista-pz__note {
+  margin-top: 0.375rem;
+  font-size: 0.8125rem;
+}
+
+.lista-pz__note summary {
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lista-pz__note summary:focus-visible {
+  outline: 2px solid var(--p-text-color);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.lista-pz__note p {
+  margin-top: 0.25rem;
+  max-width: 28rem;
+  white-space: pre-line;
+}
+
+/* Aura marks input focus with a primary-green border only (2.54:1 on white). */
+.lista-pz__field input {
+  --p-inputtext-focus-ring-width: 2px;
+  --p-inputtext-focus-ring-style: solid;
+  --p-inputtext-focus-ring-color: var(--p-text-color);
+  --p-inputtext-focus-ring-offset: 2px;
 }

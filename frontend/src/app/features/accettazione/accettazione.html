@@ -1,34 +1,166 @@
-<p-card header="Ricerca codice fiscale con input/output/model">
-  <div class="space-y-4">
-    <sio-search-input
-      label="Ricerca Codice Fiscale"
-      [placeholder]="placeholder()"
+<section class="acc" aria-labelledby="acc-title">
+  <div>
+    <h2 id="acc-title" class="acc__title">Accettazione paziente</h2>
+    <p class="acc__muted">Cerca il paziente per codice fiscale: se è già registrato, i dati anagrafici si compilano da soli.</p>
+  </div>
 
-      [(value)]="searchText"
+  <form [formRoot]="admissionForm" class="acc__form" novalidate>
+    <fieldset class="acc__card">
+      <legend class="acc__legend">
+        Dati anagrafici
+        @if (lookup() === 'found') {
+          <p-tag severity="info" value="Paziente già registrato" />
+        } @else if (lookup() === 'new') {
+          <p-tag severity="secondary" value="Nuovo paziente" />
+        }
+      </legend>
 
-      (search)="eseguiRicerca($event)"
-    />
-
-    <div class="fles items-center justify-between p-3">
-      <div class="space-y-1">
-        <p>Testo sincronizzato (model): {{searchText() || '-'}}</p>
-        <p>Ultima ricerca confermata (output): {{lastSearch() || '-'}}</p>
+      @let cf = admissionForm.patient.codiceFiscale;
+      <div class="acc__field">
+        <label for="acc-cf" class="acc__label">Codice fiscale <span aria-hidden="true">*</span></label>
+        <div class="acc__cf">
+          <input
+            pInputText
+            id="acc-cf"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            class="acc__mono"
+            aria-describedby="acc-cf-msg"
+            [attr.aria-invalid]="errorOf(cf) ? 'true' : null"
+            [formField]="cf"
+            (input)="onCfInput()"
+            (keydown.enter)="$event.preventDefault(); cercaPaziente()"
+          />
+          <p-button
+            type="button"
+            label="Cerca paziente"
+            icon="pi pi-search"
+            severity="secondary"
+            [loading]="lookup() === 'searching'"
+            (onClick)="cercaPaziente()"
+          />
+        </div>
+        <p id="acc-cf-msg" class="acc__msg" aria-live="polite">
+          @if (errorOf(cf); as err) {
+            <span class="acc__error">{{ err }}</span>
+          } @else if (lookup() === 'found') {
+            Dati caricati dall'anagrafica. Controllali prima di confermare.
+          } @else if (lookup() === 'new') {
+            Nessun paziente con questo codice fiscale: compila i dati per registrarlo.
+          }
+        </p>
       </div>
+
+      <div class="acc__grid">
+        @let cognome = admissionForm.patient.cognome;
+        <div class="acc__field">
+          <label for="acc-cognome" class="acc__label">Cognome <span aria-hidden="true">*</span></label>
+          <input pInputText id="acc-cognome" type="text" autocomplete="family-name" [formField]="cognome" aria-describedby="acc-cognome-err" [attr.aria-invalid]="errorOf(cognome) ? 'true' : null" />
+          <p id="acc-cognome-err" class="acc__error">{{ errorOf(cognome) }}</p>
+        </div>
+
+        @let nome = admissionForm.patient.nome;
+        <div class="acc__field">
+          <label for="acc-nome" class="acc__label">Nome <span aria-hidden="true">*</span></label>
+          <input pInputText id="acc-nome" type="text" autocomplete="given-name" [formField]="nome" aria-describedby="acc-nome-err" [attr.aria-invalid]="errorOf(nome) ? 'true' : null" />
+          <p id="acc-nome-err" class="acc__error">{{ errorOf(nome) }}</p>
+        </div>
+
+        @let dataNascita = admissionForm.patient.dataNascita;
+        <div class="acc__field">
+          <label for="acc-nascita" class="acc__label">Data di nascita <span aria-hidden="true">*</span></label>
+          <input pInputText id="acc-nascita" type="date" autocomplete="bday" [formField]="dataNascita" aria-describedby="acc-dataNascita-err" [attr.aria-invalid]="errorOf(dataNascita) ? 'true' : null" />
+          <p id="acc-dataNascita-err" class="acc__error">{{ errorOf(dataNascita) }}</p>
+        </div>
+
+        @let sex = admissionForm.patient.sex;
+        <div class="acc__field">
+          <span id="acc-sex-label" class="acc__label">Sesso <span aria-hidden="true">*</span></span>
+          <sio-form-select ariaLabelledBy="acc-sex-label" [options]="sexOptions" optionLabel="label" optionValue="value" [formField]="sex" ariaDescribedBy="acc-sex-err" />
+          <p id="acc-sex-err" class="acc__error">{{ errorOf(sex) }}</p>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="acc__card">
+      <legend class="acc__legend">Residenza <span class="acc__optional">facoltativa</span></legend>
+      <div class="acc__grid acc__grid--address">
+        @let via = admissionForm.patient.indirizzoVia;
+        <div class="acc__field">
+          <label for="acc-via" class="acc__label">Via</label>
+          <input pInputText id="acc-via" type="text" autocomplete="address-line1" [formField]="via" aria-describedby="acc-via-err" [attr.aria-invalid]="errorOf(via) ? 'true' : null" />
+          <p id="acc-via-err" class="acc__error">{{ errorOf(via) }}</p>
+        </div>
+
+        @let civico = admissionForm.patient.indirizzoCivico;
+        <div class="acc__field">
+          <label for="acc-civico" class="acc__label">Civico</label>
+          <input pInputText id="acc-civico" type="text" [formField]="civico" aria-describedby="acc-civico-err" [attr.aria-invalid]="errorOf(civico) ? 'true' : null" />
+          <p id="acc-civico-err" class="acc__error">{{ errorOf(civico) }}</p>
+        </div>
+
+        @let comune = admissionForm.patient.comune;
+        <div class="acc__field">
+          <label for="acc-comune" class="acc__label">Comune</label>
+          <input pInputText id="acc-comune" type="text" autocomplete="address-level2" [formField]="comune" aria-describedby="acc-comune-err" [attr.aria-invalid]="errorOf(comune) ? 'true' : null" />
+          <p id="acc-comune-err" class="acc__error">{{ errorOf(comune) }}</p>
+        </div>
+
+        @let provincia = admissionForm.patient.provincia;
+        <div class="acc__field">
+          <label for="acc-provincia" class="acc__label">Provincia</label>
+          <input pInputText id="acc-provincia" type="text" class="acc__mono" [formField]="provincia" aria-describedby="acc-provincia-err" [attr.aria-invalid]="errorOf(provincia) ? 'true' : null" />
+          <p id="acc-provincia-err" class="acc__error">{{ errorOf(provincia) }}</p>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="acc__card">
+      <legend class="acc__legend">Triage</legend>
+      <div class="acc__grid">
+        @let colore = admissionForm.codiceColore;
+        <div class="acc__field">
+          <span id="acc-colore-label" class="acc__label">Codice triage <span aria-hidden="true">*</span></span>
+          <sio-form-select ariaLabelledBy="acc-colore-label" [options]="triageOptions()" optionLabel="label" optionValue="value" [formField]="colore" ariaDescribedBy="acc-colore-err" />
+          <p id="acc-colore-err" class="acc__error">{{ errorOf(colore) }}</p>
+        </div>
+
+        @let patologia = admissionForm.patologiaCode;
+        <div class="acc__field">
+          <span id="acc-patologia-label" class="acc__label">Patologia <span aria-hidden="true">*</span></span>
+          <sio-form-select ariaLabelledBy="acc-patologia-label" [options]="pathologies()" optionLabel="description" optionValue="code" [filter]="true" [formField]="patologia" ariaDescribedBy="acc-patologia-err" />
+          <p id="acc-patologia-err" class="acc__error">{{ errorOf(patologia) }}</p>
+        </div>
+
+        @let arrivo = admissionForm.modalitaArrivoCode;
+        <div class="acc__field">
+          <span id="acc-arrivo-label" class="acc__label">Modalità di arrivo <span aria-hidden="true">*</span></span>
+          <sio-form-select ariaLabelledBy="acc-arrivo-label" [options]="arrivalModes()" optionLabel="description" optionValue="code" [formField]="arrivo" ariaDescribedBy="acc-arrivo-err" />
+          <p id="acc-arrivo-err" class="acc__error">{{ errorOf(arrivo) }}</p>
+        </div>
+
+        @let note = admissionForm.noteTriage;
+        <div class="acc__field acc__field--full">
+          <label for="acc-note" class="acc__label">Note di triage</label>
+          <textarea pInputText id="acc-note" rows="3" [formField]="note" aria-describedby="acc-note-err" [attr.aria-invalid]="errorOf(note) ? 'true' : null"></textarea>
+          <p id="acc-note-err" class="acc__error">{{ errorOf(note) }}</p>
+        </div>
+      </div>
+    </fieldset>
+
+    <p class="acc__muted">I campi con * sono obbligatori.</p>
+
+    <div class="acc__actions">
+      <p-button type="button" label="Svuota modulo" severity="secondary" [text]="true" (onClick)="annulla()" />
+      <!-- severity contrast: the Aura primary button is white on #10b981 (2.54:1) and fails AA -->
       <p-button
-        label="Reset"
-        icon=""
-        severity="secondary"
-        size="small"
-        (onClick)="reset()"
-      />
-      <p-button
-        label="Esempio"
-        icon=""
-        severity="secondary"
-        size="small"
-        (onClick)="setExampleValue()"
+        type="submit"
+        label="Conferma accettazione"
+        icon="pi pi-check"
+        severity="contrast"
+        [loading]="admissionForm().submitting()"
       />
     </div>
-
-  </div>
-</p-card>
+  </form>
+</section>

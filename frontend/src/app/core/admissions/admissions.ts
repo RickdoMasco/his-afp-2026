@@ -1,12 +1,22 @@
 import { inject, Service, signal } from '@angular/core';
+import { MessageService } from '@openng/optimus-ui/api';
 import { finalize } from 'rxjs';
 import { AdmissionResponseDTO, AdmissionsService } from '../api';
 
 export type AdmissionStato = AdmissionResponseDTO.StatoEnum;
 
+export const STATO_LABELS: Record<AdmissionStato, string> = {
+  ATT: 'In attesa',
+  VIS: 'In visita',
+  OBI: 'Osservazione breve',
+  RIC: 'Ricovero',
+  DIM: 'Dimesso',
+};
+
 @Service()
 export class Admissions {
   readonly #admissionsApi = inject(AdmissionsService);
+  readonly #messages = inject(MessageService);
 
   readonly #listaPz = signal<AdmissionResponseDTO[]>([]);
   readonly listaPz = this.#listaPz.asReadonly();
@@ -19,9 +29,6 @@ export class Admissions {
 
   readonly #updatingId = signal<number | null>(null);
   readonly updatingId = this.#updatingId.asReadonly();
-
-  readonly #updateError = signal<string | null>(null);
-  readonly updateError = this.#updateError.asReadonly();
 
   constructor() {
     this.fetchAdmissions();
@@ -53,7 +60,6 @@ export class Admissions {
       return;
     }
     this.#updatingId.set(admission.id);
-    this.#updateError.set(null);
     this.#admissionsApi.updateStato(admission.id, stato)
       .pipe(finalize(() => this.#updatingId.set(null)))
       .subscribe({
@@ -67,10 +73,15 @@ export class Admissions {
               ? list.filter((a) => a.id !== updated.id)
               : list.map((a) => (a.id === updated.id ? updated : a)),
           );
+          this.#messages.add({
+            severity: 'success',
+            summary: 'Stato aggiornato',
+            detail: `Braccialetto ${updated.braccialetto}: ${STATO_LABELS[updated.stato]}.`,
+          });
         },
+        // The HTTP error interceptor already shows the failure as a toast.
         error: () => {
           this.#listaPz.update((list) => list.map((a) => (a.id === admission.id ? { ...a } : a)));
-          this.#updateError.set(`Stato del braccialetto ${admission.braccialetto} non aggiornato. Riprova.`);
         },
       });
   }

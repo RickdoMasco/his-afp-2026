@@ -1,0 +1,143 @@
+.acc {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 56rem;
+  margin-inline: auto;
+  /* Aura inputs, selects and buttons are 42px tall; this padding brings them to the 44px touch target. */
+  --p-button-padding-y: 0.5625rem;
+  --p-select-padding-y: 0.5625rem;
+  --p-inputtext-padding-y: 0.5625rem;
+  /* Aura marks focus with a primary-green border only (2.54:1 on white); an outline in text color is visible in both themes. */
+  --p-select-focus-ring-width: 2px;
+  --p-select-focus-ring-style: solid;
+  --p-select-focus-ring-color: var(--p-text-color);
+  --p-select-focus-ring-offset: 2px;
+  --p-inputtext-focus-ring-width: 2px;
+  --p-inputtext-focus-ring-style: solid;
+  --p-inputtext-focus-ring-color: var(--p-text-color);
+  --p-inputtext-focus-ring-offset: 2px;
+  --acc-error: #b91c1c;
+}
+
+:host-context(.my-app-dark) .acc {
+  --acc-error: #f87171;
+}
+
+.acc__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.acc__muted {
+  color: var(--p-text-muted-color);
+  font-size: 0.8125rem;
+}
+
+.acc__form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.acc__card {
+  min-width: 0;
+  padding: 1rem 1.25rem 0.5rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 0.75rem;
+}
+
+.acc__legend {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 0.375rem;
+  font-weight: 600;
+}
+
+.acc__optional {
+  color: var(--p-text-muted-color);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.acc__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0 1rem;
+}
+
+.acc__grid--address {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+}
+
+.acc__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.acc__field--full {
+  grid-column: 1 / -1;
+}
+
+.acc__field input,
+.acc__field textarea,
+.acc__field p-select {
+  width: 100%;
+}
+
+.acc__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.acc__cf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.acc__cf input {
+  flex: 1 1 14rem;
+  width: auto;
+}
+
+.acc__mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Reserved height keeps the grid from jumping when an error appears. */
+.acc__msg,
+.acc__error {
+  min-height: 1.25rem;
+  font-size: 0.8125rem;
+}
+
+.acc__error {
+  color: var(--acc-error);
+}
+
+.acc__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .acc__grid--address {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* [formField] marks a required field invalid before the user has touched it.
+   The red border waits for the error message, which shows after the field is left or on submit. */
+.acc__field input:not([aria-invalid='true']),
+.acc__field textarea:not([aria-invalid='true']) {
+  --p-inputtext-invalid-border-color: var(--p-inputtext-border-color);
+  --p-inputtext-invalid-placeholder-color: var(--p-inputtext-placeholder-color);
+}

@@ -2,7 +2,7 @@ import { Component, effect, input, output } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Select } from '@openng/optimus-ui/select';
 import { AdmissionResponseDTO } from '../../core/api';
-import { AdmissionStato } from '../../core/admissions/admissions';
+import { AdmissionStato, STATO_LABELS } from '../../core/admissions/admissions';
 
 interface StatoOption {
   value: AdmissionStato;
@@ -42,13 +42,10 @@ export class StatoSelect {
   readonly busy = input<boolean>(false);
   readonly statoChange = output<AdmissionStato>();
 
-  protected readonly options: StatoOption[] = [
-    { value: 'ATT', label: 'In attesa' },
-    { value: 'VIS', label: 'In visita' },
-    { value: 'OBI', label: 'Osservazione breve' },
-    { value: 'RIC', label: 'Ricovero' },
-    { value: 'DIM', label: 'Dimesso' },
-  ];
+  protected readonly options: StatoOption[] = (Object.keys(STATO_LABELS) as AdmissionStato[]).map((value) => ({
+    value,
+    label: STATO_LABELS[value],
+  }));
 
   protected readonly control = new FormControl<AdmissionStato>('ATT', { nonNullable: true });
 

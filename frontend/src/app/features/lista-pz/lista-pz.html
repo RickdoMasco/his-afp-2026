@@ -13,10 +13,6 @@
     />
   </div>
 
-  @if (admService.updateError(); as updateError) {
-    <p-message severity="error">{{ updateError }}</p-message>
-  }
-
   @if (admService.error(); as error) {
     <div class="lista-pz__state lista-pz__frame" role="alert">
       <p class="lista-pz__state-title">Lista non disponibile</p>
@@ -25,9 +21,60 @@
       <p-button label="Riprova a caricare" severity="contrast" (onClick)="admService.fetchAdmissions()" />
     </div>
   } @else {
+    <div class="lista-pz__filters">
+      <div class="lista-pz__field">
+        <label for="lista-pz-search" class="lista-pz__label">Cerca paziente</label>
+        <input
+          pInputText
+          id="lista-pz-search"
+          type="search"
+          autocomplete="off"
+          aria-describedby="lista-pz-search-hint"
+          [value]="searchTerm()"
+          (input)="onSearch($event)"
+        />
+        <p id="lista-pz-search-hint" class="lista-pz__muted">Cognome e nome, codice fiscale o braccialetto.</p>
+      </div>
+
+      @if (triageColors().length) {
+        <div class="lista-pz__field" role="group" aria-labelledby="lista-pz-color-label">
+          <span id="lista-pz-color-label" class="lista-pz__label">Codice triage</span>
+          <div class="lista-pz__chips">
+            <button
+              type="button"
+              class="color-chip"
+              [attr.aria-pressed]="selectedColor() === null"
+              (click)="selectedColor.set(null)"
+            >
+              Tutti <span class="color-chip__count">{{ admService.listaPz().length }}</span>
+            </button>
+            @for (color of triageColors(); track color.code) {
+              <button
+                type="button"
+                class="color-chip"
+                [attr.aria-pressed]="selectedColor() === color.code"
+                (click)="selectedColor.set(color.code)"
+              >
+                <span class="color-chip__dot" [style.background-color]="color.hexValue" aria-hidden="true"></span>
+                {{ color.displayName }} <span class="color-chip__count">{{ countFor(color.code) }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <p class="lista-pz__muted" aria-live="polite">
+      @if (hasFilters()) {
+        {{ filtered().length }} di {{ admService.listaPz().length }} pazienti mostrati
+      } @else {
+        {{ admService.listaPz().length }} pazienti in lista
+      }
+    </p>
+
     <div class="lista-pz__frame lista-pz__scroll">
       <p-table
-        [value]="admService.listaPz()"
+        [value]="filtered()"
         [loading]="admService.loading()"
         dataKey="id"
         [tableStyle]="{ 'min-width': '60rem' }"
@@ -42,7 +89,7 @@
           </tr>
         </ng-template>
 
-        <ng-template #body [sioRow]="admService.listaPz()" let-adm>
+        <ng-template #body [sioRow]="filtered()" let-adm>
           <tr>
             <td>
               <span
@@ -70,6 +117,12 @@
             <td>
               <div>{{ adm.patologia.description }}</div>
               <div class="lista-pz__muted">{{ adm.modalitaArrivo.description }}</div>
+              @if (adm.noteTriage) {
+                <details class="lista-pz__note">
+                  <summary>Nota di triage</summary>
+                  <p>{{ adm.noteTriage }}</p>
+                </details>
+              }
             </td>
             <td>
               <sio-stato-select
@@ -87,6 +140,12 @@
             <td colspan="5">
               @if (admService.loading()) {
                 <p class="lista-pz__state" aria-live="polite">Caricamento dei pazienti in pronto soccorso...</p>
+              } @else if (hasFilters() && admService.listaPz().length) {
+                <div class="lista-pz__state">
+                  <p class="lista-pz__state-title">Nessun paziente corrisponde ai filtri</p>
+                  <p>Cambia la ricerca o il codice triage selezionato.</p>
+                  <p-button label="Azzera filtri" severity="secondary" (onClick)="clearFilters()" />
+                </div>
               } @else {
                 <div class="lista-pz__state">
                   <p class="lista-pz__state-title">Nessun paziente in pronto soccorso</p>

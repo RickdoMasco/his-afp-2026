@@ -3,3 +3,18 @@
   width: 100vw;
   height: 100vh;
 }
+
+/* Aura toast titles miss AA on their tinted backgrounds (light: success 3.15:1, warn 2.84:1, error 4.41:1;
+   dark: error 3.99:1, info 3.96:1). Darker or lighter shades of the same hue bring each one above 4.5:1. */
+p-toast {
+  --p-toast-success-color: #15803d;
+  --p-toast-warn-color: #a16207;
+  --p-toast-error-color: #b91c1c;
+}
+
+:host-context(.my-app-dark) p-toast {
+  --p-toast-success-color: #22c55e;
+  --p-toast-warn-color: #eab308;
+  --p-toast-error-color: #f87171;
+  --p-toast-info-color: #60a5fa;
+}
